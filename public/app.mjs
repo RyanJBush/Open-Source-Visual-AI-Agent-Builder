@@ -1,3 +1,4 @@
+import {runWorkflow, readWorkflowFile, downloadWorkflow} from './client.mjs';
 import {LABEL, LIMIT, PROVIDERS, TYPES, parseWorkflow, plan, providerSpec} from './contract.mjs';
 
 const $ = id => document.getElementById(id);
@@ -199,9 +200,7 @@ $('run').onclick = async () => {
   const rev = revision;
   running = true; validate(); notice(); $('run-state').textContent = 'Running…';
   try {
-    const response = await fetch('/api/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(workflow),signal:AbortSignal.timeout(LIMIT.clientMs)});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Request failed.');
+    const data = await runWorkflow(workflow);
     if (rev === revision) trace(data);
   } catch (err) {
     if (rev === revision) {
@@ -217,16 +216,14 @@ $('export').onclick = () => {
 };
 $('close-export').onclick = () => $('export-dialog').close();
 $('save-json').onclick = () => {
-  const url = 'data:application/json;charset=utf-8,'+encodeURIComponent($('json-preview').value);
-  const link = el('a'); link.href = url; link.download = 'relay-workflow.json'; document.body.append(link); link.click(); link.remove();
+  downloadWorkflow($('json-preview').value, 'relay-workflow.json');
 };
 $('import').onclick = () => $('file').click();
 $('file').onchange = async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
   try {
-    if (file.size > LIMIT.bytes) throw new Error('Workflow exceeds the 32 KiB limit.');
-    load(parseWorkflow(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())));
+    load(await readWorkflowFile(file));
   } catch (err) { notice('Import rejected. '+err.message); }
 };
 function load(data) {

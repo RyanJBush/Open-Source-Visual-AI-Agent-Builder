@@ -6,3 +6,14 @@
 
 
 dialog{width:min(550px,94vw);border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:22px;box-shadow:0 12px 50px #142c2930}dialog::backdrop{background:#14271c66}dialog textarea{height:36vh;font:12px/1.5 Consolas,monospace}dialog .actions{justify-content:flex-end;margin-top:12px}
+
+.compare-link{font-weight:600;color:var(--ink);font-size:13px}
+#compare-form fieldset{margin:20px 0 0;padding:16px;border:1px solid var(--line);border-radius:8px}
+.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.versions input{max-width:100%}
+#comparison{overflow-x:auto}
+.comparison-table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0}
+.comparison-table th,.comparison-table td{border:1px solid var(--line);padding:9px;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere}
+.comparison-table thead{background:#e8f1e6}
+#comparison button+button{margin-left:8px}
+@media(max-width:650px){.versions{grid-template-columns:1fr}.comparison-table{font-size:12px}}

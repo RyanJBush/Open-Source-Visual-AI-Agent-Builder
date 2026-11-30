@@ -8,6 +8,9 @@ const assets = new Map();
 for (const [path,file,mime] of [
   ['/','public/index.html','text/html'],['/style.css','public/style.css','text/css'],
   ['/app.mjs','public/app.mjs','text/javascript'],['/contract.mjs','public/contract.mjs','text/javascript'],
+  ['/compare','public/compare.html','text/html'],['/compare.mjs','public/compare.mjs','text/javascript'],
+  ['/client.mjs','public/client.mjs','text/javascript'],
+  ['/example-invoice.json','examples/support-invoice-prompt.json','application/json'],
   ['/example.json','examples/support.json','application/json']
 ]) assets.set(path,{body:await readFile(new URL(file,import.meta.url)),mime});
 

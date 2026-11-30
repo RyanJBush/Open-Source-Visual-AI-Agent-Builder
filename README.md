@@ -24,6 +24,19 @@ Open [the local editor](http://127.0.0.1:4316). Use the literal address shown. P
 4. Select **Export JSON**. Copy the displayed JSON or use **Download JSON**. Select **Import JSON** to reopen a valid workflow file. The editor checks it before replacing the current graph.
 5. Select **Model**, change **Stub behavior** to **Simulate provider failure**, and run. The trace identifies Model as failed and Output as skipped. Set the mode back to **Classify request** to resume.
 
+## Compare two saved workflow versions
+
+Open **Compare versions** in the editor. Pick two exported workflow files, or leave both file fields empty for the bundled deterministic stub demonstration. **Run comparison** applies the same synthetic request to a copy of each workflow, validates both copies and executes A followed by B through the existing local runner. The table pairs the final outputs and all four step traces, including failed and skipped steps. **Export replay A** and **Export replay B** save the effective graphs with the shared input. Replay either with `node cli.mjs relay-replay-A.json` or `node cli.mjs relay-replay-B.json`.
+
+The demo's second saved template mentions an invoice. The keyword stub checks billing words first, so this change can alter the label even when the request is identical. On Windows with Node 22.19.0 and Chrome 158.0.8127.38, both exported versions reproduced every displayed step and final output in the CLI for both requests.
+
+| Shared request | A output | B output | Browser HTTP round trip A / B |
+|---|---|---|---|
+| My login is locked. | account | billing | 2.20 / 1.60 ms |
+| I need a refund. | billing | billing | 2.60 / 2.30 ms |
+
+Each timing covers one browser request and JSON response. It includes loopback transport and excludes workflow file loading. Run order and timing vary in significance across machines. These two observations do not measure a speedup. Reproduce the two cases and inspect the per-step comparison with `npm run test:browser`.
+
 ## Headless replay and tests
 
 ```shell
