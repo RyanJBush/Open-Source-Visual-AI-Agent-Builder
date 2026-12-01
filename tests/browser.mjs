@@ -120,6 +120,41 @@ try {
     await page.setViewportSize({width:1360,height:850}); await page.reload(); await run();
     await page.screenshot({path:process.env.RELAY_CAPTURE,fullPage:true});
   }
+  await page.goto(origin+'/compare');
+  for (const request of ['My login is locked.', 'I need a refund.']) {
+    await page.getByLabel('Shared synthetic request').fill(request);
+    await btn('Run comparison').click();
+    await page.getByText('Both versions ran sequentially on the shared request.').waitFor();
+    const output = page.getByRole('row').filter({has:page.getByRole('rowheader',{name:'Final output'})});
+    const expected = request.includes('login') ? ['account','billing','Changed'] : ['billing','billing','Same'];
+    assert.deepEqual(await output.getByRole('cell').allTextContents(),expected);
+    const timing = await page.getByRole('row').filter({has:page.getByRole('rowheader',{name:'HTTP round trip'})}).innerText();
+    console.log(JSON.stringify({sharedRequest:request, outputs:expected.slice(0,2), timing:timing.trim().split(/\s*\t\s*/)}));
+    assert.match(timing,/ms \(B − A\)/);
+    for (const side of ['A','B']) {
+      const downloading = page.waitForEvent('download');
+      await btn('Export replay '+side).click();
+      const download = await downloading;
+      const replay = join(dir,download.suggestedFilename());
+      if (!routed || process.argv.includes('--check-download')) await download.saveAs(replay);
+      else await writeFile(replay,decodeURIComponent(download.url().split(',').slice(1).join(',')));
+      const replayed = cli(replay);
+      assert.equal(replayed.status,0,replayed.stderr);
+      const result = JSON.parse(replayed.stdout);
+      assert.equal(result.output,expected[side === 'A' ? 0 : 1]);
+      for (const [index,step] of result.steps.entries()) {
+        const cells = page.locator('.comparison-table tbody tr').nth(index+2).getByRole('cell');
+        assert.equal(await cells.nth(side === 'A' ? 0 : 1).textContent(),step.state+'\n'+step.text);
+      }
+    }
+  }
+  await page.locator('#left').setInputFiles(path);
+  await page.locator('#right').setInputFiles(path);
+  await btn('Run comparison').click();
+  await page.getByText('Both versions ran sequentially on the shared request.').waitFor();
+  assert.equal(await page.getByRole('columnheader',{name:'relay-workflow.json'}).count(),2);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  console.log('PASS saved-version comparison, shared inputs, complete CLI replay agreement and timing');
   assert.deepEqual(errors,[]);
   console.log('PASS no uncaught page errors; Chrome '+browser.version()+'; transport '+(routed?'in-process handler':'live loopback HTTP'));
 } finally {
