@@ -7,8 +7,8 @@
 <form id="compare-form"><fieldset><legend>Workflow files</legend>
 <p class="hint">Leave a file empty to use its saved stub example.</p>
 <div class="versions">
-<div><label for="left">Version A · support classifier</label><input id="left" type="file" accept=".json,application/json"></div>
-<div><label for="right">Version B · invoice prompt</label><input id="right" type="file" accept=".json,application/json"></div>
+<div><label for="left">Version A (default: support classifier)</label><input id="left" type="file" accept=".json,application/json"></div>
+<div><label for="right">Version B (default: invoice prompt)</label><input id="right" type="file" accept=".json,application/json"></div>
 </div><label for="shared-input">Shared synthetic request</label>
 <textarea id="shared-input" required maxlength="2048">My login is locked.</textarea>
 <button class="run" type="submit">Run comparison</button></fieldset></form>
